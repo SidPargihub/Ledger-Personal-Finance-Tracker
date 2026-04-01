@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ledger — Effortlessly brilliant personal finance management.">
+  <meta name="theme-color" content="#000000">
+  <title>Ledger — Effortlessly Brilliant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230071e3'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='18' font-family='-apple-system,sans-serif' fill='white'>₹</text></svg>">
+  <style>
+    :root {
+      --blue:       #0071e3;
+      --blue-dark:  #0060c7;
+      --green:      #34c759;
+      --red:        #ff3b30;
+      --orange:     #ff9500;
+      --bg:         #f5f5f7;
+      --surface:    #ffffff;
+      --text:       #1d1d1f;
+      --text-2:     #6e6e73;
+      --text-3:     #86868b;
+      --border:     #d2d2d7;
+      --border-2:   #e8e8ed;
+      --radius-sm:  10px;
+      --radius:     18px;
+      --radius-pill:980px;
+      --shadow-sm:  0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow:     0 4px 16px rgba(0,0,0,.07), 0 1px 4px rgba(0,0,0,.04);
+      --shadow-lg:  0 12px 32px rgba(0,0,0,.10), 0 2px 8px rgba(0,0,0,.05);
+      --transition: 0.22s cubic-bezier(.4,0,.2,1);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px; line-height: 1.5;
+    }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    }
+
+    /* Layout */
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    .hero { text-align:center; padding:88px 24px 72px; background:#000; color:#fff; }
+    .hero h1 { font-size:clamp(2.8rem,6vw,5rem); font-weight:700; letter-spacing:-2px; margin-bottom:14px; line-height:1.05; }
+    .hero p  { font-size:clamp(1.1rem,2.5vw,1.6rem); color:#a1a1a6; font-weight:300; letter-spacing:.01em; }
+
+    /* Tabs */
+    .tabs {
+      display:flex; gap:6px; padding:16px 24px; justify-content:center; flex-wrap:wrap;
+      background:rgba(251,251,253,.92); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border); position:sticky; top:0; z-index:200;
+    }
+    .tab {
+      padding:9px 18px; background:transparent; border:none; border-radius:var(--radius-pill);
+      color:var(--text); font-size:.9rem; font-weight:400; cursor:pointer;
+      transition:background var(--transition), color var(--transition), transform .12s ease;
+      -webkit-user-select:none; user-select:none;
+    }
+    .tab:hover  { background:var(--border-2); }
+    .tab:active { transform:scale(.95); }
+    .tab.active { background:var(--blue); color:#fff; font-weight:500; }
+
+    /* Sections */
+    .content-section { display:none; padding:44px 0; }
+    .content-section.active { display:block; animation:sectionIn .4s cubic-bezier(.4,0,.2,1) both; }
+    @keyframes sectionIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+    /* Grids */
+    .dashboard-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:24px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+
+    /* Stat Cards */
+    .stat-card {
+      background:var(--surface); border-radius:var(--radius); padding:28px 30px;
+      border:1px solid var(--border); box-shadow:var(--shadow-sm);
+      transition:transform var(--transition), box-shadow var(--transition);
+    }
+    .stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+    .stat-label { font-size:.75rem; color:var(--text-2); font-weight:600; text-transform:uppercase; letter-spacing:.6px; margin-bottom:10px; }
+    .stat-value { font-size:2.2rem; font-weight:600; color:var(--text); margin-bottom:6px; letter-spacing:-.5px; line-height:1.1; }
+    .stat-meta  { font-size:.82rem; color:var(--text-3); }
+    .stat-meta.positive { color:var(--green); }
+    .stat-meta.negative { color:var(--red);   }
+    .stat-meta.blue     { color:var(--blue);  }
+
+    /* Cards */
+    .card {
+      background:var(--surface); border-radius:var(--radius); padding:36px 40px; margin-bottom:20px;
+      border:1px solid var(--border); box-shadow:var(--shadow-sm);
+      transition:transform var(--transition), box-shadow var(--transition);
+    }
+    .card:hover { transform:translateY(-1px); box-shadow:var(--shadow); }
+    .card h2 { font-size:1.7rem; margin-bottom:6px; color:var(--text); font-weight:600; letter-spacing:-.4px; line-height:1.2; }
+    .card > p { color:var(--text-3); margin-bottom:28px; font-size:1rem; line-height:1.5; }
+
+    /* Forms */
+    .form-group { margin-bottom:18px; }
+    label { display:block; margin-bottom:7px; color:var(--text); font-weight:500; font-size:.875rem; }
+    input, select, textarea {
+      width:100%; padding:11px 14px; border:1px solid var(--border); border-radius:var(--radius-sm);
+      font-size:.95rem; transition:border-color var(--transition), box-shadow var(--transition);
+      background:var(--surface); font-family:inherit; color:var(--text); appearance:auto;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(0,113,227,.12);
+    }
+    input::placeholder, textarea::placeholder { color:var(--text-3); }
+
+    /* Buttons */
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px;
+      padding:11px 26px; background:var(--blue); color:#fff; border:none;
+      border-radius:var(--radius-pill); font-size:.9rem; font-weight:500; cursor:pointer;
+      transition:background var(--transition), transform .12s ease, box-shadow var(--transition);
+      font-family:inherit; -webkit-user-select:none; user-select:none; letter-spacing:.01em;
+    }
+    .btn:hover  { background:var(--blue-dark); box-shadow:0 4px 12px rgba(0,113,227,.25); }
+    .btn:active { transform:scale(.96); box-shadow:none; }
+    .btn-secondary { background:var(--border-2); color:var(--text); box-shadow:none; }
+    .btn-secondary:hover { background:var(--border); box-shadow:none; }
+    .btn-danger  { background:var(--red); }
+    .btn-danger:hover  { background:#e6352b; box-shadow:0 4px 12px rgba(255,59,48,.25); }
+    .btn-success { background:var(--green); }
+    .btn-success:hover { background:#2db84d; box-shadow:0 4px 12px rgba(52,199,89,.25); }
+    .btn-sm { padding:7px 16px; font-size:.82rem; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+    /* Misc */
+    .toolbar  { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+    .alert-box {
+      display:flex; align-items:center; gap:10px; padding:14px 18px; border-radius:var(--radius-sm);
+      background:rgba(255,59,48,.06); color:var(--red); border:1px solid rgba(255,59,48,.18);
+      margin-bottom:20px; font-size:.9rem; font-weight:500;
+    }
+    .progress-bar  { height:6px; background:var(--border-2); border-radius:99px; overflow:hidden; margin-top:8px; }
+    .progress-fill { height:100%; border-radius:99px; transition:width .5s cubic-bezier(.4,0,.2,1); }
+
+    /* Tax box */
+    .tax-box { background:var(--bg); padding:20px; border-radius:var(--radius-sm); margin-top:24px; border:1px solid var(--border-2); }
+    .tax-box h3 { font-size:.9rem; font-weight:600; color:var(--text-2); text-transform:uppercase; letter-spacing:.5px; }
+    .tax-row { display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:.9rem; color:var(--text-2); }
+    .tax-row.total { font-weight:600; color:var(--text); font-size:.95rem; }
+
+    /* Portfolio Chart */
+    #allocationChart { width:180px; height:180px; border-radius:50%; margin:8px auto 0; transition:background .5s ease; }
+    .legend { display:flex; justify-content:center; gap:14px; margin-top:20px; font-size:.82rem; flex-wrap:wrap; color:var(--text-2); }
+    .legend-item { display:flex; align-items:center; gap:6px; }
+    .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+    /* iOS List */
+    .ios-list-group { margin-top:4px; }
+    .ios-date-header { font-size:.75rem; color:var(--text-3); font-weight:600; text-transform:uppercase; letter-spacing:.6px; padding:12px 0 6px; margin-top:8px; }
+    .ios-list-item { display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border-2); gap:10px; }
+    .ios-list-item:last-child { border-bottom:none; }
+    .ios-icon { width:38px; height:38px; border-radius:12px; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; margin-right:12px; }
+    .ios-content { flex:1; min-width:0; }
+    .ios-title    { font-size:.95rem; font-weight:500; color:var(--text); margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ios-subtitle { font-size:.8rem; color:var(--text-3); }
+    .ios-amount   { font-size:.95rem; font-weight:600; white-space:nowrap; }
+    .ios-actions  { display:flex; gap:8px; margin-left:6px; }
+    .ios-action-btn { width:26px; height:26px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:13px; transition:background var(--transition), transform .12s ease; line-height:1; }
+    .ios-action-btn.delete { background:rgba(255,59,48,.1); color:var(--red); }
+    .ios-action-btn.delete:hover { background:var(--red); color:#fff; }
+    .ios-action-btn:active { transform:scale(.9); }
+
+    /* Empty States */
+    .empty-state { text-align:center; padding:40px 20px; color:var(--text-3); }
+    .empty-state .empty-icon { font-size:2.4rem; margin-bottom:12px; opacity:.7; }
+    .empty-state p { font-size:.9rem; line-height:1.5; }
+    .empty-state strong { color:var(--text-2); }
+
+    /* Spinner overlay */
+    #loadingOverlay {
+      position:fixed; inset:0; background:rgba(245,245,247,.8); backdrop-filter:blur(8px);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      z-index:500; gap:16px; transition:opacity .3s ease;
+    }
+    #loadingOverlay.hidden { opacity:0; pointer-events:none; }
+    .spinner {
+      width:36px; height:36px; border:3px solid var(--border);
+      border-top-color:var(--blue); border-radius:50%;
+      animation:spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    #loadingOverlay p { font-size:.9rem; color:var(--text-2); font-weight:500; }
+
+    /* Toast */
+    #toast {
+      position:fixed; z-index:1000; left:50%; bottom:32px;
+      transform:translateX(-50%) translateY(8px);
+      display:flex; align-items:center; gap:10px; min-width:220px;
+      padding:14px 22px; background:rgba(255,255,255,.88);
+      backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+      border:1px solid rgba(255,255,255,.5); border-radius:var(--radius-pill);
+      box-shadow:var(--shadow-lg); font-size:.9rem; font-weight:500; color:var(--text);
+      opacity:0; pointer-events:none;
+      transition:opacity .35s ease, transform .35s cubic-bezier(.175,.885,.32,1.275);
+    }
+    #toast.show { opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+    .toast-dot { width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; flex-shrink:0; }
+
+    /* Budget Status */
+    .budget-status-box { margin-top:18px; padding:16px; background:var(--bg); border-radius:var(--radius-sm); border:1px solid var(--border-2); }
+    .budget-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:.88rem; color:var(--text-2); }
+
+    /* ── NEW: Category breakdown bars ── */
+    .cat-bar-row { display:flex; align-items:center; gap:14px; margin-bottom:13px; }
+    .cat-bar-row:last-child { margin-bottom:0; }
+    .cat-bar-label { font-size:.82rem; color:var(--text-2); width:110px; flex-shrink:0; }
+    .cat-bar-track { flex:1; height:6px; background:var(--border-2); border-radius:99px; overflow:hidden; }
+    .cat-bar-fill  { height:100%; border-radius:99px; transition:width .55s cubic-bezier(.4,0,.2,1); }
+    .cat-bar-val   { font-size:.82rem; font-weight:600; width:72px; text-align:right; flex-shrink:0; }
+
+    /* ── NEW: Month filter pills ── */
+    .month-pill-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .month-pill {
+      padding:6px 15px; border-radius:var(--radius-pill); border:1px solid var(--border);
+      font-size:.82rem; cursor:pointer; background:transparent; color:var(--text);
+      font-family:inherit; transition:background var(--transition), color var(--transition), border-color var(--transition);
+    }
+    .month-pill:hover:not(.active) { background:var(--border-2); }
+    .month-pill.active { background:var(--blue); color:#fff; border-color:var(--blue); font-weight:500; }
+
+    /* ── NEW: Investment rate N/A state ── */
+    .inv-rate-na {
+      display:flex; align-items:center; gap:8px; padding:11px 14px;
+      border:1px dashed var(--border); border-radius:var(--radius-sm);
+      color:var(--text-3); font-size:.875rem; background:var(--bg); width:100%;
+    }
+
+    /* ── NEW: Auto-calculated tag ── */
+    .auto-tag {
+      font-size:.72rem; font-weight:600; color:var(--green);
+      margin-left:6px; letter-spacing:.02em;
+    }
+
+    /* Responsive */
+
+    /* Projection calculator */
+    .proj-row { display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--border-2); gap:10px; }
+    .proj-row:last-child { border-bottom:none; }
+    .proj-name { font-size:.9rem; font-weight:500; color:var(--text); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .proj-meta { font-size:.78rem; color:var(--text-3); margin-top:2px; }
+    .proj-val  { font-size:.95rem; font-weight:600; color:var(--green); white-space:nowrap; }
+    .proj-gain { font-size:.78rem; color:var(--text-3); text-align:right; margin-top:2px; }
+    .proj-gain.pos { color:var(--green); }
+    .proj-summary-box { background:var(--bg); border-radius:var(--radius-sm); border:1px solid var(--border-2); padding:20px 22px; margin-bottom:20px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+    .proj-summary-item .ps-label { font-size:.72rem; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px; }
+    .proj-summary-item .ps-val   { font-size:1.5rem; font-weight:600; letter-spacing:-.3px; color:var(--text); }
+    .proj-summary-item .ps-val.green { color:var(--green); }
+    .proj-na-note { font-size:.8rem; color:var(--orange); margin-top:6px; display:flex; align-items:center; gap:5px; }
+    @media (max-width:768px) {
+      .grid-2 { grid-template-columns:1fr; }
+      .card { padding:24px 20px; }
+      .hero { padding:60px 20px 48px; }
+      .tabs { padding:12px 16px; }
+    }
+    @media print {
+      .hero,.tabs,.btn,input,select,.form-group,.toolbar,#toast,.ios-actions,#loadingOverlay { display:none !important; }
+      .content-section { display:block !important; padding:0; }
+      .card,.stat-card { border:1px solid #ccc; box-shadow:none; break-inside:avoid; margin-bottom:16px; }
+      body { background:white; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading overlay -->
+  <div id="loadingOverlay">
+    <div class="spinner"></div>
+    <p>Loading your data…</p>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite">
+    <div class="toast-dot" id="toastDot"></div>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="container">
+      <h1>Ledger</h1>
+      <p>Effortlessly brilliant financial management.</p>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs" role="tablist" aria-label="Main navigation">
+    <button class="tab active" role="tab" aria-selected="true"  onclick="app.switchTab('dashboard',  this)">Dashboard</button>
+    <button class="tab"        role="tab" aria-selected="false" onclick="app.switchTab('income',     this)">Income</button>
+    <button class="tab"        role="tab" aria-selected="false" onclick="app.switchTab('expenses',   this)">Expenses</button>
+    <button class="tab"        role="tab" aria-selected="false" onclick="app.switchTab('savings',    this)">Savings</button>
+    <button class="tab"        role="tab" aria-selected="false" onclick="app.switchTab('investments',this)">Investments</button>
+    <button class="tab"        role="tab" aria-selected="false" onclick="app.switchTab('history',    this)">History</button>
+    <button class="tab"        role="tab" aria-selected="false" onclick="app.switchTab('budget',     this)">Budget &amp; Goals</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="content-section active" role="tabpanel">
+      <div id="alertsContainer"></div>
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Income</div>
+          <div class="stat-value" id="totalIncome">₹0</div>
+          <div class="stat-meta blue" id="incomeCount">0 transactions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-value" id="totalExpenses">₹0</div>
+          <div class="stat-meta" id="expenseCount">0 transactions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Available Cash</div>
+          <div class="stat-value" id="netBalance">₹0</div>
+          <div class="stat-meta" id="balanceStatus">Liquid Assets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Invested</div>
+          <div class="stat-value" id="totalInvested">₹0</div>
+          <div class="stat-meta" id="investmentProjection">0 holdings</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Portfolio</h2>
+          <p>Asset breakdown by investment type.</p>
+          <div id="allocationChart"></div>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+        <div class="card">
+          <h2>Recent Activity</h2>
+          <p>Your latest financial movements.</p>
+          <div id="recentActivityList" class="ios-list-group"></div>
+        </div>
+      </div>
+      <!-- NEW: Spending Breakdown card -->
+      <div class="card">
+        <h2>Spending Breakdown</h2>
+        <p>Total expenses by category.</p>
+        <div id="categoryBreakdown"></div>
+      </div>
+    </section>
+
+    <!-- INCOME -->
+    <section id="income" class="content-section" role="tabpanel">
+      <div class="card">
+        <h2>Add Income</h2>
+        <p>Track every source. Beautifully simple.</p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="incSource">Source</label>
+            <input type="text" id="incSource" placeholder="e.g. Monthly Salary" onblur="app.autoCategorize(this,'incType')">
+          </div>
+          <div class="form-group">
+            <label for="incAmount">Amount (₹)</label>
+            <input type="number" id="incAmount" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="incDate">Date</label>
+            <input type="date" id="incDate">
+          </div>
+          <div class="form-group">
+            <label for="incType">Type</label>
+            <select id="incType">
+              <option value="Salary">Salary</option>
+              <option value="Freelance">Freelance</option>
+              <option value="Dividends">Dividends</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" onclick="app.addItem('income')">Add Income</button>
+      </div>
+    </section>
+
+    <!-- EXPENSES -->
+    <section id="expenses" class="content-section" role="tabpanel">
+      <div class="card">
+        <h2>Add Expense</h2>
+        <p>Every purchase. Perfectly organised.</p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="expDesc">Description</label>
+            <input type="text" id="expDesc" placeholder="e.g. Movie tickets" onblur="app.autoCategorize(this,'expCategory')">
+          </div>
+          <div class="form-group">
+            <label for="expAmount">Amount (₹)</label>
+            <input type="number" id="expAmount" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="expDate">Date</label>
+            <input type="date" id="expDate">
+          </div>
+          <div class="form-group">
+            <label for="expCategory">Category</label>
+            <select id="expCategory">
+              <option value="Food">Food &amp; Dining</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Transport">Transport</option>
+              <option value="Bills">Bills &amp; Utilities</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" onclick="app.addItem('expense')">Add Expense</button>
+      </div>
+    </section>
+
+    <!-- SAVINGS -->
+    <section id="savings" class="content-section" role="tabpanel">
+      <div class="card">
+        <h2>Add Savings</h2>
+        <p>Build your safety net. Consistently.</p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="savDesc">Description</label>
+            <input type="text" id="savDesc" placeholder="e.g. Emergency Fund">
+          </div>
+          <div class="form-group">
+            <label for="savAmount">Amount (₹)</label>
+            <input type="number" id="savAmount" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="savGoal">Target Goal (₹) — used to track progress in Budget &amp; Goals</label>
+          <input type="number" id="savGoal" placeholder="e.g. 50000" min="0" step="0.01">
+        </div>
+        <button class="btn" onclick="app.addItem('savings')">Add Savings</button>
+      </div>
+    </section>
+
+    <!-- INVESTMENTS -->
+    <section id="investments" class="content-section" role="tabpanel">
+      <div class="card">
+        <h2>Add Investment</h2>
+        <p>Grow your wealth. Intelligently.</p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="invName">Name</label>
+            <input type="text" id="invName" placeholder="e.g. Nifty 50 ETF">
+          </div>
+          <!-- CHANGED: Amount label gets auto-tag span -->
+          <div class="form-group">
+            <label for="invAmount">
+              Amount (₹)<span class="auto-tag" id="invAmtAuto" style="display:none;">auto-calculated</span>
+            </label>
+            <input type="number" id="invAmount" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="grid-2">
+          <!-- CHANGED: oninput added to both qty and price -->
+          <div class="form-group">
+            <label for="invQty">Quantity</label>
+            <input type="number" id="invQty" placeholder="1" min="0" step="0.01" oninput="app.autoCalcInvAmount()">
+          </div>
+          <div class="form-group">
+            <label for="invPrice">Buy Price (₹)</label>
+            <input type="number" id="invPrice" placeholder="0.00" min="0" step="0.01" oninput="app.autoCalcInvAmount()">
+          </div>
+        </div>
+        <div class="grid-2">
+          <!-- CHANGED: onchange added to asset class select -->
+          <div class="form-group">
+            <label for="invType">Asset Class</label>
+            <select id="invType" onchange="app.updateRateField()">
+              <option value="Equity">Stocks (Equity)</option>
+              <option value="Mutual Fund">Mutual Fund</option>
+              <option value="ETF">ETF</option>
+              <option value="FD">Fixed Deposit (FD)</option>
+              <option value="Bond">Govt / Corp Bond</option>
+              <option value="Gold">Gold / SGB</option>
+            </select>
+          </div>
+          <!-- CHANGED: rate field wrapped in div for dynamic swap -->
+          <div class="form-group">
+            <label id="invRateLbl">Est. Annual Growth Rate (%)</label>
+            <div id="invRateWrap">
+              <input type="number" id="invRate" placeholder="e.g. 12" min="-100" max="1000" step="0.01" style="width:100%">
+            </div>
+            <!-- NEW: contextual tip shown for some asset classes -->
+            <div id="invRateTip" style="display:none; margin-top:7px; font-size:.78rem; color:var(--text-3); line-height:1.5;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn"             onclick="app.addItem('investment')">Add Investment</button>
+          <button class="btn btn-success" onclick="app.syncInvestments()">Simulate Price Sync</button>
+        </div>
+      </div>
+
+      <!-- PROJECTION CALCULATOR -->
+      <div class="card" id="projectionCard">
+        <h2>Future Value Projection</h2>
+        <p>Project growth for a specific holding or your entire portfolio over a custom duration.</p>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="projSelect">Investment</label>
+            <select id="projSelect" onchange="app.runProjection()">
+              <option value="__all__">All investments (portfolio)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="projYears">Duration (years)</label>
+            <input type="number" id="projYears" value="5" min="1" max="50" step="1" oninput="app.runProjection()">
+          </div>
+        </div>
+        <div id="projResult"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="history" class="content-section" role="tabpanel">
+      <div class="card">
+        <h2>Transaction History</h2>
+        <p>All records. Search, export, or clear.</p>
+        <!-- NEW: Month filter pills rendered here by JS -->
+        <div id="monthFilterBar"></div>
+        <div class="toolbar">
+          <input type="text" id="search" placeholder="Search transactions…" onkeyup="app.renderHistory()" style="flex:1;min-width:160px;" aria-label="Search transactions">
+          <button class="btn btn-secondary btn-sm" onclick="app.exportCSV()">Export CSV</button>
+          <button class="btn btn-danger   btn-sm" onclick="app.deleteAll()">Delete All</button>
+        </div>
+        <div id="historyListContainer"></div>
+      </div>
+    </section>
+
+    <!-- BUDGET & GOALS -->
+    <section id="budget" class="content-section" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Budget</h2>
+          <p>Set a monthly spending limit and track compliance.</p>
+          <div class="form-group">
+            <label for="budgetLimit">Monthly Budget (₹)</label>
+            <input type="number" id="budgetLimit" placeholder="e.g. 20000" min="0" step="0.01">
+          </div>
+          <button class="btn" onclick="app.setBudget()">Set Limit</button>
+          <div id="budgetStatus"></div>
+          <div class="tax-box">
+            <h3>Tax Estimator — New Regime FY 25-26</h3>
+            <div class="tax-row"><span>Taxable Income</span><span id="taxIncome">₹0</span></div>
+            <div class="tax-row total"><span>Est. Tax Liability</span><span id="taxLiability">₹0</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Savings Goals</h2>
+          <p>Track progress towards your targets.</p>
+          <div id="goalsList"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+  'use strict';
+  /* ============================================================
+     LEDGER — Full-stack version
+     Backend: Node.js + Express + MySQL
+     All data mutations go through the REST API.
+  ============================================================ */
+  const app = {
+
+    // In-memory state (mirrors the DB, loaded on init)
+    data: { items: [], budget: 0 },
+
+    // NEW: month filter state (null = all time)
+    currentMonthFilter: null,
+
+    // Config constants
+    K: {
+      MAX_AMT:  999_999_999_999,
+      MIN_RATE: -100,
+      MAX_RATE:  1000,
+      STD_DED:   75_000,
+      REBATE:   700_000,
+      CESS:      0.04,
+      SYNC_VAR:  0.05,
+    },
+
+    COLORS: {
+      'Equity':      '#0071e3',
+      'Mutual Fund': '#5856d6',
+      'ETF':         '#af52de',
+      'FD':          '#ff9500',
+      'Bond':        '#ff3b30',
+      'Gold':        '#f5c518',
+      'Other':       '#86868b',
+    },
+
+    // NEW: per-asset-class rate field config
+    // show: whether to show the numeric rate input
+    // tip:  optional helper text shown below the field (null = none)
+    RATE_CONFIG: {
+      'Equity':      { show: false, tip: null },
+      'ETF':         { show: false, tip: null },
+      'Mutual Fund': { show: true,  tip: 'Optional — enter the fund\'s expected CAGR, or track NAV via Simulate Price Sync.' },
+      'FD':          { show: true,  tip: null },
+      'Bond':        { show: true,  tip: null },
+      'Gold':        { show: true,  tip: null },
+    },
+
+    // NEW: category colours for breakdown bars
+    CAT_COLORS: {
+      'Food':          '#ff9500',
+      'Shopping':      '#0071e3',
+      'Transport':     '#34c759',
+      'Bills':         '#5856d6',
+      'Entertainment': '#ff3b30',
+      'Other':         '#86868b',
+    },
+
+    CAT_MAP: {
+      'Food':          ['swiggy','zomato','pizza','burger','cafe','food','restaurant','dining'],
+      'Transport':     ['uber','ola','fuel','petrol','diesel','flight','train','bus','cab','auto','metro'],
+      'Entertainment': ['netflix','spotify','movie','cinema','theatre','game','concert','hotstar','prime'],
+      'Bills':         ['rent','electricity','mobile','wifi','internet','water','gas','bill'],
+      'Shopping':      ['amazon','flipkart','clothes','shoes','mall','store','shop','myntra'],
+    },
+
+    // ── Bootstrap ───────────────────────────────────────────────
+    async init() {
+      await this.loadData();
+      this.setDefaultDates();
+      this.updateRateField(); // init investment rate field to correct state
+      this.updateUI();
+      this.hideLoader();
+    },
+
+    showLoader() { this.$('loadingOverlay').classList.remove('hidden'); },
+    hideLoader() { this.$('loadingOverlay').classList.add('hidden');    },
+
+    // ── API helpers ─────────────────────────────────────────────
+    async api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      return res.json();
+    },
+
+    // ── Load data from server ────────────────────────────────────
+    async loadData() {
+      try {
+        const json = await this.api('/api/data');
+        this.data.items  = json.items  || [];
+        this.data.budget = json.budget || 0;
+      } catch (e) {
+        console.error('Load failed:', e);
+        this.toast('Could not connect to the server. Is it running?', 'error');
+      }
+    },
+
+    // ── Navigation ───────────────────────────────────────────────
+    switchTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      document.getElementById(id).classList.add('active');
+      if (id === 'history') this.renderHistory();
+      if (id === 'investments') this.refreshProjectionDropdown();
+    },
+
+    setDefaultDates() {
+      const today = new Date().toISOString().split('T')[0];
+      document.querySelectorAll('input[type="date"]').forEach(el => {
+        if (!el.value) el.value = today;
+      });
+    },
+
+    // ── Toast ────────────────────────────────────────────────────
+    toast(msg, type = 'success') {
+      const el  = this.$('toast');
+      const dot = this.$('toastDot');
+      this.$('toastMsg').textContent = msg;
+      dot.style.background = type === 'error' ? '#ff3b30' : '#34c759';
+      dot.textContent      = type === 'error' ? '✕' : '✓';
+      el.classList.add('show');
+      clearTimeout(this._tt);
+      this._tt = setTimeout(() => el.classList.remove('show'), 3500);
+    },
+
+    // ── Auto-categorise ──────────────────────────────────────────
+    autoCategorize(input, targetId) {
+      const val = (input.value || '').toLowerCase();
+      if (!val) return;
+      const sel = this.$(targetId);
+      if (!sel) return;
+      for (const [cat, kws] of Object.entries(this.CAT_MAP)) {
+        if (kws.some(k => val.includes(k))) {
+          for (let i = 0; i < sel.options.length; i++) {
+            if (sel.options[i].value === cat || sel.options[i].text.toLowerCase().includes(cat.toLowerCase())) {
+              sel.selectedIndex = i;
+              input.style.borderColor = '#34c759';
+              setTimeout(() => (input.style.borderColor = ''), 900);
+              return;
+            }
+          }
+        }
+      }
+    },
+
+    // ── NEW: Update rate field based on selected asset class ─────
+    updateRateField() {
+      const selEl  = this.$('invType');
+      if (!selEl) return;
+      const cls    = selEl.value;
+      const cfg    = this.RATE_CONFIG[cls] || { show: true, tip: null };
+      const wrap   = this.$('invRateWrap');
+      const lbl    = this.$('invRateLbl');
+      const tipEl  = this.$('invRateTip');
+      if (!wrap) return;
+
+      if (cfg.show) {
+        // Show the normal number input
+        wrap.innerHTML = `<input type="number" id="invRate" placeholder="${this._ratePlaceholder(cls)}" min="-100" max="1000" step="0.01" style="width:100%">`;
+        if (lbl) lbl.textContent = 'Est. Annual Growth Rate (%)';
+      } else {
+        // Show the N/A state
+        wrap.innerHTML = `<div class="inv-rate-na">🔄 Not applicable for ${cls} — use Simulate Price Sync instead</div>`;
+        if (lbl) lbl.textContent = 'Growth Rate';
+      }
+
+      if (tipEl) {
+        if (cfg.tip) {
+          tipEl.style.display = 'block';
+          tipEl.textContent   = cfg.tip;
+        } else {
+          tipEl.style.display = 'none';
+        }
+      }
+    },
+
+    _ratePlaceholder(cls) {
+      return { FD: 'e.g. 7.1', Bond: 'e.g. 7.5', Gold: 'e.g. 8', 'Mutual Fund': 'e.g. 12' }[cls] || 'e.g. 12';
+    },
+
+    // ── NEW: Auto-calculate Amount from Qty × Price ──────────────
+    autoCalcInvAmount() {
+      const qty   = parseFloat((this.$('invQty')   || {}).value);
+      const price = parseFloat((this.$('invPrice') || {}).value);
+      const amtEl = this.$('invAmount');
+      const tag   = this.$('invAmtAuto');
+      if (!amtEl) return;
+      if (!isNaN(qty) && !isNaN(price) && qty > 0 && price > 0) {
+        amtEl.value = (qty * price).toFixed(2);
+        if (tag) tag.style.display = 'inline';
+      } else {
+        if (tag) tag.style.display = 'none';
+      }
+    },
+
+    // ── Validation ───────────────────────────────────────────────
+    valAmt(v, label = 'Amount') {
+      const n = parseFloat(v);
+      if (isNaN(n) || n <= 0)    return { ok:false, err:`${label} must be greater than 0.` };
+      if (n > this.K.MAX_AMT)    return { ok:false, err:`${label} exceeds the maximum limit.` };
+      return { ok:true, val:n };
+    },
+    valTxt(v, label = 'Description') {
+      const s = (v || '').trim();
+      if (!s)           return { ok:false, err:`${label} is required.` };
+      if (s.length>200) return { ok:false, err:`${label} is too long (max 200 chars).` };
+      return { ok:true, val:s };
+    },
+
+    // ── Add Item ─────────────────────────────────────────────────
+    async addItem(type) {
+      const entry = this.buildEntry(type);
+      if (!entry) return;
+
+      // Optimistic UI
+      this.data.items.push(entry);
+      this.updateUI();
+      this.clearForm(type);
+
+      try {
+        await this.api('/api/items', { method:'POST', body: entry });
+        this.toast('Added successfully');
+      } catch (e) {
+        // Rollback
+        this.data.items = this.data.items.filter(i => i.id !== entry.id);
+        this.updateUI();
+        this.toast(`Failed to save: ${e.message}`, 'error');
+      }
+    },
+
+    buildEntry(type) {
+      const base = { id: Date.now(), type, date: new Date().toISOString().split('T')[0] };
+      switch (type) {
+        case 'income':     return this.buildIncome(base);
+        case 'expense':    return this.buildExpense(base);
+        case 'savings':    return this.buildSavings(base);
+        case 'investment': return this.buildInvestment(base);
+        default:           return null;
+      }
+    },
+
+    buildIncome(b) {
+      const d = this.valTxt(this.$('incSource').value, 'Source');
+      const a = this.valAmt(this.$('incAmount').value);
+      if (!d.ok) { this.toast(d.err,'error'); return null; }
+      if (!a.ok) { this.toast(a.err,'error'); return null; }
+      return { ...b, desc:d.val, amount:a.val,
+               category: this.$('incType').value || 'Other',
+               date: this.$('incDate').value || b.date };
+    },
+    buildExpense(b) {
+      const d = this.valTxt(this.$('expDesc').value);
+      const a = this.valAmt(this.$('expAmount').value);
+      if (!d.ok) { this.toast(d.err,'error'); return null; }
+      if (!a.ok) { this.toast(a.err,'error'); return null; }
+      return { ...b, desc:d.val, amount:a.val,
+               category: this.$('expCategory').value || 'Other',
+               date: this.$('expDate').value || b.date };
+    },
+    buildSavings(b) {
+      const d = this.valTxt(this.$('savDesc').value);
+      const a = this.valAmt(this.$('savAmount').value);
+      if (!d.ok) { this.toast(d.err,'error'); return null; }
+      if (!a.ok) { this.toast(a.err,'error'); return null; }
+      return { ...b, desc:d.val, amount:a.val,
+               goal: Math.max(0, parseFloat(this.$('savGoal').value)||0),
+               category:'Savings' };
+    },
+    buildInvestment(b) {
+      const d = this.valTxt(this.$('invName').value, 'Name');
+      const a = this.valAmt(this.$('invAmount').value);
+      if (!d.ok) { this.toast(d.err,'error'); return null; }
+      if (!a.ok) { this.toast(a.err,'error'); return null; }
+      const qty      = Math.max(0.01, parseFloat(this.$('invQty').value)   || 1);
+      const buyPrice = Math.max(0,    parseFloat(this.$('invPrice').value)  || a.val);
+      // CHANGED: safely read invRate — may not exist if asset class is Equity/ETF
+      const rateEl   = this.$('invRate');
+      const rate     = rateEl
+        ? Math.max(this.K.MIN_RATE, Math.min(this.K.MAX_RATE, parseFloat(rateEl.value) || 0))
+        : 0;
+      return { ...b, desc:d.val, amount:a.val, qty, buyPrice, rate,
+               assetClass: this.$('invType').value || 'Other',
+               category:'Investment' };
+    },
+
+    clearForm(type) {
+      ({ income:['incSource','incAmount'],
+         expense:['expDesc','expAmount'],
+         savings:['savDesc','savAmount','savGoal'],
+         investment:['invName','invAmount','invQty','invPrice','invRate']
+       }[type] || []).forEach(id => { const el=this.$(id); if(el) el.value=''; });
+      // NEW: hide auto-tag when form is cleared
+      if (type === 'investment') {
+        const tag = this.$('invAmtAuto');
+        if (tag) tag.style.display = 'none';
+      }
+      this.setDefaultDates();
+    },
+
+    // ── Sync Investment Prices ───────────────────────────────────
+    async syncInvestments() {
+      const updates = [];
+      this.data.items.forEach(i => {
+        if (i.type === 'investment' && i.amount > 0) {
+          const variance = 1 + (Math.random() - 0.5) * 2 * this.K.SYNC_VAR;
+          i.amount = Math.max(0.01, Math.min(this.K.MAX_AMT, i.amount * variance));
+          updates.push({ id: i.id, amount: i.amount });
+        }
+      });
+      if (!updates.length) { this.toast('No investments to sync.','error'); return; }
+
+      this.updateUI(); // Optimistic
+
+      try {
+        await Promise.all(updates.map(u =>
+          this.api(`/api/items/${u.id}`, { method:'PATCH', body:{ amount: u.amount } })
+        ));
+        this.toast(`Synced ${updates.length} investment${updates.length > 1 ? 's' : ''}`);
+      } catch (e) {
+        // Reload true state from server on failure
+        await this.loadData();
+        this.updateUI();
+        this.toast('Sync failed — data refreshed from server.', 'error');
+      }
+    },
+
+    // ── Budget ───────────────────────────────────────────────────
+    async setBudget() {
+      const v = parseFloat(this.$('budgetLimit').value);
+      if (isNaN(v) || v < 0) { this.toast('Enter a valid budget amount.','error'); return; }
+      try {
+        await this.api('/api/budget', { method:'PUT', body:{ budget: v } });
+        this.data.budget = v;
+        this.updateUI();
+        this.toast('Budget updated');
+      } catch (e) {
+        this.toast(`Failed to update budget: ${e.message}`, 'error');
+      }
+    },
+
+    // ── Delete Single Item ───────────────────────────────────────
+    async deleteItem(id) {
+      const it = this.data.items.find(i => i.id === id);
+      if (!it) return;
+      if (!confirm(`Delete "${it.desc}"? This cannot be undone.`)) return;
+
+      // Optimistic
+      this.data.items = this.data.items.filter(i => i.id !== id);
+      this.updateUI();
+      this.renderHistory();
+
+      try {
+        await this.api(`/api/items/${id}`, { method:'DELETE' });
+        this.toast('Item deleted');
+      } catch (e) {
+        // Rollback
+        this.data.items.push(it);
+        this.data.items.sort((a,b) => new Date(b.date||0)-new Date(a.date||0));
+        this.updateUI();
+        this.renderHistory();
+        this.toast(`Delete failed: ${e.message}`, 'error');
+      }
+    },
+
+    // ── Delete All ───────────────────────────────────────────────
+    async deleteAll() {
+      if (!this.data.items.length) { this.toast('Nothing to delete.','error'); return; }
+      if (!confirm(`Delete all ${this.data.items.length} transactions? This cannot be undone.`)) return;
+
+      const backup = [...this.data.items];
+      this.data.items = [];
+      this.updateUI();
+      this.renderHistory();
+
+      try {
+        await this.api('/api/items', { method:'DELETE' });
+        this.toast('All records cleared');
+      } catch (e) {
+        this.data.items = backup;
+        this.updateUI();
+        this.renderHistory();
+        this.toast(`Delete failed: ${e.message}`, 'error');
+      }
+    },
+
+    // ── UI Update ────────────────────────────────────────────────
+    updateUI() {
+      const s = this.summary();
+      this.renderStats(s);
+      this.renderBudgetAlert(s.expenses);
+      this.renderAllocation(s.investItems);
+      this.renderGoals();
+      this.renderTax(s.income);
+      this.renderRecent();
+      this.renderCategoryBreakdown(); // NEW
+      this.refreshProjectionDropdown(); // Projection dropdown
+    },
+
+    summary() {
+      const all      = this.data.items || [];
+      const incItems = all.filter(i => i.type === 'income');
+      const expItems = all.filter(i => i.type === 'expense');
+      const invItems = all.filter(i => i.type === 'investment');
+      const income   = this.sum(incItems);
+      const expenses = this.sum(expItems);
+      const invested = this.sum(invItems);
+      return { income, expenses, invested,
+               liquidCash: income - expenses - invested,
+               incCount: incItems.length,
+               expCount: expItems.length,
+               invCount: invItems.length,
+               investItems: invItems };
+    },
+
+    sum(arr) { return arr.reduce((t,i) => t + (i.amount||0), 0); },
+
+    // ── Stats ─────────────────────────────────────────────────────
+    renderStats(s) {
+      this.$('totalIncome').textContent  = this.fmt(s.income);
+      this.$('incomeCount').textContent  = `${s.incCount} transaction${s.incCount!==1?'s':''}`;
+      this.$('totalExpenses').textContent = this.fmt(s.expenses);
+      this.$('expenseCount').textContent  = `${s.expCount} transaction${s.expCount!==1?'s':''}`;
+      this.$('netBalance').textContent   = this.fmt(s.liquidCash);
+      const bEl = this.$('balanceStatus');
+      bEl.textContent = s.liquidCash >= 0 ? 'Liquid Assets' : 'Deficit';
+      bEl.className   = 'stat-meta ' + (s.liquidCash >= 0 ? 'positive' : 'negative');
+      this.$('totalInvested').textContent = this.fmt(s.invested);
+      const proj = this.projected(s.investItems);
+      const pEl  = this.$('investmentProjection');
+      if (proj > s.invested && s.invested > 0) {
+        pEl.textContent = `Next month est. ${this.fmt(proj)}`;
+        pEl.className   = 'stat-meta positive';
+      } else {
+        pEl.textContent = `${s.invCount} active holding${s.invCount!==1?'s':''}`;
+        pEl.className   = 'stat-meta';
+      }
+    },
+
+    projected(invs) {
+      return invs.reduce((t,i) => t + i.amount * (1 + (i.rate||0)/100/12), 0);
+    },
+
+    fmt(v) {
+      const n = (typeof v==='number' && !isNaN(v)) ? v : 0;
+      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits:0 });
+    },
+
+    // ── Budget Alert ─────────────────────────────────────────────
+    renderBudgetAlert(expenses) {
+      const alertBox    = this.$('alertsContainer');
+      const budgetStatus = this.$('budgetStatus');
+      alertBox.innerHTML = (this.data.budget > 0 && expenses > this.data.budget)
+        ? `<div class="alert-box">⚠️ Budget exceeded — limit is ${this.fmt(this.data.budget)}</div>` : '';
+      if (!budgetStatus) return;
+      if (!this.data.budget) {
+        budgetStatus.innerHTML = '<div style="margin-top:16px;color:var(--text-3);font-size:.875rem;text-align:center;">Set a budget above to track spending.</div>';
+        return;
+      }
+      const pct   = Math.min((expenses / this.data.budget) * 100, 100);
+      const color = expenses > this.data.budget ? '#ff3b30' : (pct > 80 ? '#ff9500' : '#34c759');
+      budgetStatus.innerHTML = `
+        <div class="budget-status-box">
+          <div class="budget-row"><span>Spent</span><span style="font-weight:600;">${this.fmt(expenses)}</span></div>
+          <div class="budget-row"><span>Limit</span><span>${this.fmt(this.data.budget)}</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${color};"></div></div>
+          <div style="text-align:right;margin-top:6px;font-size:.78rem;color:${color};font-weight:500;">${pct.toFixed(0)}% used</div>
+        </div>`;
+    },
+
+    // ── Tax ───────────────────────────────────────────────────────
+    renderTax(income) {
+      const taxable = Math.max(0, income - this.K.STD_DED);
+      let tax = this.taxSlabs(taxable);
+      if (taxable <= this.K.REBATE) tax = 0;
+      if (tax > 0) tax = Math.round(tax * (1 + this.K.CESS));
+      this.$('taxIncome').textContent    = this.fmt(taxable);
+      this.$('taxLiability').textContent = this.fmt(tax);
+    },
+
+    taxSlabs(t) {
+      const s = [[1_500_000,.30,150_000],[1_200_000,.20,90_000],[1_000_000,.15,60_000],[700_000,.10,30_000],[300_000,.05,0]];
+      for (const [lim,rate,base] of s) if (t > lim) return (t-lim)*rate+base;
+      return 0;
+    },
+
+    // ── Portfolio Chart ───────────────────────────────────────────
+    renderAllocation(invItems) {
+      const chart  = this.$('allocationChart');
+      const legend = this.$('chartLegend');
+      const groups = {}; let total = 0;
+      invItems.forEach(i => {
+        const k = i.assetClass || 'Other';
+        groups[k] = (groups[k]||0) + (i.amount||0);
+        total     += i.amount||0;
+      });
+      if (total <= 0) {
+        chart.style.background = '#e8e8ed';
+        legend.innerHTML = `<div class="empty-state" style="margin-top:12px;">
+          <div class="empty-icon">📊</div>
+          <p>No investments yet.<br><strong>Add one to see your portfolio.</strong></p>
+        </div>`;
+        return;
+      }
+      let grad='conic-gradient(', leg='', deg=0;
+      Object.entries(groups).forEach(([k,v]) => {
+        const pct=v/total*100, color=this.COLORS[k]||'#86868b';
+        grad += `${color} ${deg.toFixed(2)}% ${(deg+pct).toFixed(2)}%, `;
+        deg  += pct;
+        leg  += `<div class="legend-item"><div class="dot" style="background:${color}"></div>${k} (${pct.toFixed(0)}%)</div>`;
+      });
+      chart.style.background = grad.slice(0,-2)+')';
+      legend.innerHTML = leg;
+    },
+
+    // ── NEW: Spending Category Breakdown ──────────────────────────
+    renderCategoryBreakdown() {
+      const el = this.$('categoryBreakdown');
+      if (!el) return;
+      const expItems = (this.data.items||[]).filter(i => i.type === 'expense');
+      if (!expItems.length) {
+        el.innerHTML = `<div class="empty-state">
+          <div class="empty-icon">📊</div>
+          <p>No expense data yet.<br><strong>Add expenses to see a breakdown.</strong></p>
+        </div>`;
+        return;
+      }
+      // Group by category
+      const groups = {};
+      expItems.forEach(i => {
+        const k = i.category || 'Other';
+        groups[k] = (groups[k]||0) + (i.amount||0);
+      });
+      const sorted = Object.entries(groups).sort((a,b) => b[1]-a[1]);
+      const max    = sorted[0][1];
+      el.innerHTML = sorted.map(([cat, amt]) => {
+        const pct   = (amt / max * 100).toFixed(1);
+        const color = this.CAT_COLORS[cat] || '#86868b';
+        return `
+          <div class="cat-bar-row">
+            <span class="cat-bar-label">${this.esc(cat)}</span>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" style="width:${pct}%;background:${color};"></div>
+            </div>
+            <span class="cat-bar-val" style="color:${color};">${this.fmt(amt)}</span>
+          </div>`;
+      }).join('');
+    },
+
+    // ── Goals ─────────────────────────────────────────────────────
+    renderGoals() {
+      const list = this.$('goalsList'), map = {};
+      this.data.items.filter(i => i.type==='savings').forEach(i => {
+        const n = i.desc||'Unnamed';
+        if (!map[n]) map[n] = { cur:0, target:i.goal||0 };
+        map[n].cur += i.amount||0;
+        if (i.goal > map[n].target) map[n].target = i.goal;
+      });
+      if (!Object.keys(map).length) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">🎯</div><p>No savings goals yet.<br><strong>Add a savings entry with a target to get started.</strong></p></div>`;
+        return;
+      }
+      let html = '';
+      Object.entries(map).forEach(([name,{cur,target}]) => {
+        if (target <= 0) return;
+        const pct=Math.min(cur/target*100,100), done=cur>=target;
+        const color = done ? '#34c759' : (pct>75 ? '#ff9500' : '#0071e3');
+        html += `
+          <div style="margin-bottom:22px;">
+            <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:6px;">
+              <span style="font-weight:500;">${this.esc(name)}</span>
+              <span style="color:var(--text-3);">${this.fmt(cur)} / ${this.fmt(target)}</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${color};"></div></div>
+            ${done ? '<div style="color:var(--green);font-size:.8rem;margin-top:4px;font-weight:500;">🎉 Goal reached!</div>' : ''}
+          </div>`;
+      });
+      list.innerHTML = html || `<div style="text-align:center;padding:20px;color:var(--text-3);font-size:.875rem;">Savings added, but no targets set yet.</div>`;
+    },
+
+    // ── NEW: Month filter bar ─────────────────────────────────────
+    renderMonthFilter() {
+      const bar = this.$('monthFilterBar');
+      if (!bar) return;
+
+      // Build pill list: All time + last 3 months
+      const pills = [{ label: 'All time', value: null }];
+      const now   = new Date();
+      for (let i = 0; i < 3; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const val = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+        pills.push({
+          label: d.toLocaleString('en-IN', { month: 'short', year: 'numeric' }),
+          value: val,
+        });
+      }
+
+      bar.innerHTML = `<div class="month-pill-bar">` +
+        pills.map(p => {
+          const active  = this.currentMonthFilter === p.value;
+          const onclick = p.value === null
+            ? `app.setMonthFilter(null)`
+            : `app.setMonthFilter('${p.value}')`;
+          return `<button class="month-pill${active?' active':''}" onclick="${onclick}">${p.label}</button>`;
+        }).join('') +
+        `</div>`;
+    },
+
+    // NEW: Set month filter and re-render history
+    setMonthFilter(value) {
+      this.currentMonthFilter = value;
+      this.renderHistory();
+    },
+
+    // ── History ───────────────────────────────────────────────────
+    renderHistory() {
+      const container = this.$('historyListContainer');
+
+      // NEW: render month pills first
+      this.renderMonthFilter();
+
+      const term = (this.$('search').value||'').toLowerCase().trim();
+
+      const filtered = [...this.data.items]
+        .filter(i => {
+          // NEW: apply month filter
+          if (this.currentMonthFilter && !(i.date||'').startsWith(this.currentMonthFilter)) return false;
+          return `${i.desc||''} ${i.category||''} ${i.assetClass||''}`.toLowerCase().includes(term);
+        })
+        .sort((a,b) => new Date(b.date||0) - new Date(a.date||0));
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">
+          <div class="empty-icon">🗂️</div>
+          <p>${term || this.currentMonthFilter
+                ? `No results for the current filter.`
+                : 'No transactions yet.<br><strong>Add income or an expense to get started.</strong>'}</p>
+        </div>`;
+        return;
+      }
+      const today   = new Date().toISOString().split('T')[0];
+      const grouped = {};
+      filtered.forEach(i => {
+        const key = i.date === today ? 'Today' : (i.date||'Unknown');
+        (grouped[key] = grouped[key]||[]).push(i);
+      });
+      let html = '';
+      for (const [date,items] of Object.entries(grouped)) {
+        html += `<div class="ios-date-header">${date}</div><div class="ios-list-group">`;
+        items.forEach(i => html += this.historyItemHTML(i));
+        html += '</div>';
+      }
+      container.innerHTML = html;
+    },
+
+    historyItemHTML(i) {
+      const color = i.type==='income' ? 'var(--green)' : (i.type==='expense' ? 'var(--red)' : 'var(--text)');
+      const sign  = i.type==='expense' ? '−' : '+';
+      const sub   = [i.category, i.assetClass].filter(Boolean).join(' · ');
+      return `
+        <div class="ios-list-item">
+          <div style="display:flex;align-items:center;flex:1;min-width:0;">
+            <div class="ios-icon">${this.icon(i)}</div>
+            <div class="ios-content">
+              <div class="ios-title">${this.esc(i.desc||'Untitled')}</div>
+              <div class="ios-subtitle">${sub}</div>
+            </div>
+          </div>
+          <div class="ios-amount" style="color:${color};margin-right:8px;">${sign}${this.fmt(i.amount||0)}</div>
+          <div class="ios-actions">
+            <button class="ios-action-btn delete" onclick="app.deleteItem(${i.id})"
+              title="Delete" aria-label="Delete ${this.esc(i.desc||'entry')}">✕</button>
+          </div>
+        </div>`;
+    },
+
+    // ── Recent Activity ───────────────────────────────────────────
+    renderRecent() {
+      const container = this.$('recentActivityList');
+      const items     = [...this.data.items]
+        .sort((a,b) => new Date(b.date||0) - new Date(a.date||0))
+        .slice(0, 5);
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">💸</div><p>No recent activity.<br><strong>Your transactions will appear here.</strong></p></div>`;
+        return;
+      }
+      container.innerHTML = items.map(i => {
+        const color = i.type==='income' ? 'var(--green)' : (i.type==='expense' ? 'var(--red)' : 'var(--text)');
+        const sign  = i.type==='expense' ? '−' : '+';
+        return `
+          <div class="ios-list-item">
+            <div style="display:flex;align-items:center;flex:1;min-width:0;">
+              <div class="ios-icon">${this.icon(i)}</div>
+              <div class="ios-content">
+                <div class="ios-title">${this.esc(i.desc||'Untitled')}</div>
+                <div class="ios-subtitle">${i.date||'—'}</div>
+              </div>
+            </div>
+            <div class="ios-amount" style="color:${color};">${sign}${this.fmt(i.amount||0)}</div>
+          </div>`;
+      }).join('');
+    },
+
+    // ── Export CSV ────────────────────────────────────────────────
+    exportCSV() {
+      if (!this.data.items.length) { this.toast('No data to export.','error'); return; }
+      const hdr  = ['Date','Type','Category','AssetClass','Description','Amount','Quantity','BuyPrice','Rate','Goal'];
+      const rows = this.data.items.map(r => [
+        r.date||'', r.type||'', r.category||'', r.assetClass||'',
+        `"${(r.desc||'').replace(/"/g,'""')}"`,
+        r.amount||0, r.qty||'', r.buyPrice||'', r.rate||'', r.goal||''
+      ].join(','));
+      const uri = 'data:text/csv;charset=utf-8,' + encodeURIComponent([hdr.join(','),...rows].join('\n'));
+      const a   = Object.assign(document.createElement('a'), {
+        href:uri, download:`ledger_${new Date().toISOString().split('T')[0]}.csv`
+      });
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      this.toast('CSV exported');
+    },
+
+
+    // ── Projection Calculator ─────────────────────────────────────
+    // Called whenever the investments tab becomes active, or data updates
+    refreshProjectionDropdown() {
+      var sel = this.$('projSelect');
+      if (!sel) return;
+      var invItems = (this.data.items || []).filter(function(i) { return i.type === 'investment'; });
+      // Rebuild options: keep "All" first, then one per holding
+      var current = sel.value;
+      sel.innerHTML = '<option value="__all__">All investments (portfolio)</option>';
+      invItems.forEach(function(i) {
+        var opt = document.createElement('option');
+        opt.value = String(i.id);
+        opt.textContent = i.desc + (i.assetClass ? ' (' + i.assetClass + ')' : '');
+        sel.appendChild(opt);
+      });
+      // Restore previous selection if still valid
+      var exists = Array.from(sel.options).some(function(o) { return o.value === current; });
+      sel.value = exists ? current : '__all__';
+      this.runProjection();
+    },
+
+    runProjection() {
+      var sel     = this.$('projSelect');
+      var yrsEl   = this.$('projYears');
+      var resultEl = this.$('projResult');
+      if (!sel || !yrsEl || !resultEl) return;
+
+      var years    = Math.max(1, Math.min(50, parseInt(yrsEl.value) || 5));
+      var invItems = (this.data.items || []).filter(function(i) { return i.type === 'investment'; });
+      var mode     = sel.value;
+
+      if (!invItems.length) {
+        resultEl.innerHTML = '<div class="empty-state"><div class="empty-icon">📈</div><p>No investments added yet.</p></div>';
+        return;
+      }
+
+      var self = this;
+
+      if (mode === '__all__') {
+        // Portfolio projection
+        var rateItems  = invItems.filter(function(i) { return i.rate && i.rate !== 0; });
+        var noRateItems = invItems.filter(function(i) { return !i.rate || i.rate === 0; });
+        var totalNow   = invItems.reduce(function(t, i) { return t + (i.amount || 0); }, 0);
+        var totalRateNow = rateItems.reduce(function(t, i) { return t + (i.amount || 0); }, 0);
+
+        // Weighted blended CAGR across holdings that have a rate
+        var blendedRate = totalRateNow > 0
+          ? rateItems.reduce(function(t, i) { return t + (i.rate * (i.amount / totalRateNow)); }, 0)
+          : 0;
+
+        // Project each holding individually, sum futures
+        var totalFuture = invItems.reduce(function(t, i) {
+          var r = (i.rate || 0) / 100;
+          return t + (i.amount || 0) * Math.pow(1 + r, years);
+        }, 0);
+
+        var gain    = totalFuture - totalNow;
+        var gainPct = totalNow > 0 ? (gain / totalNow * 100) : 0;
+
+        var summaryHTML = '<div class="proj-summary-box">'
+          + '<div class="proj-summary-item"><div class="ps-label">Invested today</div><div class="ps-val">' + self.fmt(totalNow) + '</div></div>'
+          + '<div class="proj-summary-item"><div class="ps-label">Portfolio in ' + years + 'y</div><div class="ps-val green">' + self.fmt(totalFuture) + '</div></div>'
+          + '<div class="proj-summary-item"><div class="ps-label">Blended CAGR</div><div class="ps-val">' + (blendedRate > 0 ? blendedRate.toFixed(2) + '%' : 'N/A') + '</div></div>'
+          + '</div>';
+
+        // Per-holding breakdown rows
+        var rowsHTML = invItems.map(function(i) {
+          var r       = (i.rate || 0) / 100;
+          var future  = (i.amount || 0) * Math.pow(1 + r, years);
+          var g       = future - (i.amount || 0);
+          var hasRate = i.rate && i.rate !== 0;
+          return '<div class="proj-row">'
+            + '<div><div class="proj-name">' + self.esc(i.desc) + '</div>'
+            + '<div class="proj-meta">' + (i.assetClass || 'Investment') + (hasRate ? ' · ' + i.rate + '% CAGR' : ' · no rate set') + '</div></div>'
+            + '<div style="text-align:right;">'
+            + '<div class="proj-val">' + self.fmt(future) + '</div>'
+            + '<div class="proj-gain ' + (g >= 0 ? 'pos' : '') + '">' + (g >= 0 ? '+' : '') + self.fmt(g) + ' (' + ((i.amount || 0) > 0 ? (g / (i.amount || 1) * 100).toFixed(1) : '0.0') + '%)</div>'
+            + '</div></div>';
+        }).join('');
+
+        var noteHTML = noRateItems.length
+          ? '<div class="proj-na-note">⚠ ' + noRateItems.length + ' holding' + (noRateItems.length > 1 ? 's have' : ' has') + ' no CAGR set — projected at 0% growth.</div>'
+          : '';
+
+        resultEl.innerHTML = summaryHTML + rowsHTML + noteHTML;
+
+      } else {
+        // Single holding projection
+        var item = invItems.find(function(i) { return String(i.id) === mode; });
+        if (!item) { resultEl.innerHTML = ''; return; }
+
+        var r      = (item.rate || 0) / 100;
+        var now    = item.amount || 0;
+        var future = now * Math.pow(1 + r, years);
+        var gain   = future - now;
+        var gainPct2 = now > 0 ? (gain / now * 100) : 0;
+        var hasRate  = item.rate && item.rate !== 0;
+
+        var sHTML = '<div class="proj-summary-box">'
+          + '<div class="proj-summary-item"><div class="ps-label">Current value</div><div class="ps-val">' + self.fmt(now) + '</div></div>'
+          + '<div class="proj-summary-item"><div class="ps-label">Value in ' + years + 'y</div><div class="ps-val green">' + self.fmt(future) + '</div></div>'
+          + '<div class="proj-summary-item"><div class="ps-label">CAGR</div><div class="ps-val">' + (hasRate ? item.rate + '%' : 'N/A') + '</div></div>'
+          + '</div>';
+
+        // Year-by-year table
+        var tableHTML = '<div style="overflow-x:auto;">'
+          + '<table style="width:100%;border-collapse:collapse;font-size:.875rem;">'
+          + '<thead><tr style="border-bottom:2px solid var(--border);">'
+          + '<th style="text-align:left;padding:8px 0;color:var(--text-2);font-weight:600;">Year</th>'
+          + '<th style="text-align:right;padding:8px 0;color:var(--text-2);font-weight:600;">Value</th>'
+          + '<th style="text-align:right;padding:8px 0;color:var(--text-2);font-weight:600;">Gain</th>'
+          + '<th style="text-align:right;padding:8px 0;color:var(--text-2);font-weight:600;">Growth</th>'
+          + '</tr></thead><tbody>';
+
+        for (var y = 1; y <= years; y++) {
+          var val  = now * Math.pow(1 + r, y);
+          var g2   = val - now;
+          var pct2 = now > 0 ? (g2 / now * 100) : 0;
+          tableHTML += '<tr style="border-bottom:1px solid var(--border-2);">'
+            + '<td style="padding:9px 0;color:var(--text-2);">Year ' + y + '</td>'
+            + '<td style="padding:9px 0;text-align:right;font-weight:500;">' + self.fmt(val) + '</td>'
+            + '<td style="padding:9px 0;text-align:right;color:var(--green);">+' + self.fmt(g2) + '</td>'
+            + '<td style="padding:9px 0;text-align:right;color:var(--green);">+' + pct2.toFixed(1) + '%</td>'
+            + '</tr>';
+        }
+        tableHTML += '</tbody></table></div>';
+
+        var noteHTML2 = !hasRate
+          ? '<div class="proj-na-note">⚠ No CAGR set for this holding — use Simulate Price Sync to track market value, or edit the entry with a rate.</div>'
+          : '';
+
+        resultEl.innerHTML = sHTML + tableHTML + noteHTML2;
+      }
+    },
+
+    // ── Helpers ───────────────────────────────────────────────────
+    icon(i) {
+      if (i.type==='income')                         return '💰';
+      if (i.type==='investment')                     return '📈';
+      if (i.type==='savings')                        return '🏦';
+      if ((i.category||'').includes('Food'))         return '🍔';
+      if ((i.category||'').includes('Transport'))    return '🚗';
+      if ((i.category||'').includes('Entertainment'))return '🎬';
+      if ((i.category||'').includes('Bills'))        return '🧾';
+      return '🛍️';
+    },
+    esc(str) { const d=document.createElement('div'); d.textContent=str; return d.innerHTML; },
+    $(id)    { return document.getElementById(id); },
+  };
+
+  document.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
