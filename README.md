@@ -145,9 +145,7 @@ node_modules/
 
 ---
 
-## Built for
-
-VIT Chennai — Web Programming Course Project (Semester 4, B.Tech CSE)
+## Originally developed as part of a university project, later expanded into a full-featured personal finance system with investment tracking, projections, and analytics.
 
 ---
 
