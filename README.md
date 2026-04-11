@@ -154,3 +154,55 @@ VIT Chennai — Web Programming Course Project (Semester 4, B.Tech CSE)
 ## License
 
 MIT
+
+---
+
+## Future Improvements
+
+### 🔐 Authentication & Multi-User Support
+Every great empire needs walls. Ledger will introduce a full authentication layer — JWT-based login, secure session management, and individual user vaults. Your financial data, yours alone. Multiple users, each with their own isolated world of numbers.
+
+### 📊 Advanced Analytics & Intelligent Insights
+Numbers tell stories. Ledger will evolve into an analytics powerhouse — month-over-month trend lines, net worth progression charts, income vs. expense velocity graphs, and AI-powered spending pattern detection. Not just data. Revelation.
+
+### 🤖 AI-Powered Financial Advisor
+Integrate a Claude/GPT-powered conversational layer directly into the dashboard. Ask it anything — *"Am I overspending on food?"*, *"When can I afford to invest more?"*, *"What's my savings rate this quarter?"* — and receive intelligent, personalised answers drawn from your own data. Your money, with a mind.
+
+### 📱 Progressive Web App (PWA)
+Ledger deserves to live on your home screen. Full PWA support — offline capability, push notifications for budget alerts, installable on iOS and Android. The power of a native app, without the App Store.
+
+### 🏦 Bank Statement Import
+Upload a CSV or PDF bank statement and let Ledger parse, categorise, and absorb it automatically. Months of history, ingested in seconds. No manual entry. No compromise.
+
+### 📈 Live Market Price Integration
+Equity and ETF holdings will connect to live market data APIs — NSE/BSE feeds for Indian stocks, mutual fund NAV APIs from AMFI. Your portfolio value, always accurate. Always real-time. Never a guess.
+
+### 🔄 Recurring Transactions
+Define transactions that repeat — monthly SIPs, quarterly dividends, annual insurance premiums. Ledger will auto-log them, forecast their cumulative impact, and alert you before they hit. Discipline, automated.
+
+### 🧾 UPI & Payment Integration
+Connect directly to UPI transaction history via account aggregator frameworks (AA/NBFC). Every GPay, PhonePe, and Paytm transaction, pulled in automatically. The complete picture, effortlessly assembled.
+
+### 💹 SIP Calculator & Mutual Fund Planner
+A dedicated SIP planning module — enter a monthly amount, choose a duration and expected return, and Ledger will project your corpus with compounding modelled precisely. Goal-based investing, built in.
+
+### 🌍 Multi-Currency Support
+For the globally minded. Log investments in USD, track international expenses in GBP, and let Ledger convert everything to INR at live exchange rates. Borders shouldn't limit your financial clarity.
+
+### 🌙 Dark Mode
+Because brilliance should work at any hour. A fully crafted dark theme — not just an inversion, but a purpose-built visual experience that makes night-time portfolio reviews feel effortless and refined.
+
+### 📤 Advanced Export & Reporting
+Generate beautiful, print-ready financial reports — monthly summaries, annual tax reports, capital gains statements, investment performance PDFs. Shareable. Professional. Submission-ready.
+
+### 🔔 Smart Alerts & Notifications
+Budget breach warnings. SIP due reminders. Unusual spending spikes. Investment milestone celebrations. Ledger will proactively watch your finances and surface exactly what matters, exactly when it matters.
+
+### ☁️ Cloud Sync & Backup
+Your data, everywhere. Optional encrypted cloud backup to keep your financial history safe, synced across devices, and always recoverable. Power without fragility.
+
+### 🏗️ Microservices Architecture
+As Ledger scales, the monolithic backend will evolve into purpose-built microservices — a dedicated analytics service, a market data service, a notification engine. Built to handle thousands of users without ever breaking a sweat.
+
+---
+
